@@ -12,30 +12,41 @@
 
 ## Программное окружение
 
-Ubuntu Desktop 24.04 LTS, Python 3.14.11, Django 5.2.20 LTS, PostgreSQL 18.7, Psycopg 3.3.10, Gunicorn 27.0.1, WhiteNoise 6.12.0.
+Ubuntu Desktop 24.04 LTS, Docker Engine 29.10.2, Docker Compose 5.8.1. Образы: Python 3.14.11-slim, PostgreSQL 18.7. Django 5.2.20 LTS, Psycopg 3.3.10, Gunicorn 27.0.1, WhiteNoise 6.12.0.
 
 ## Запуск
 
-Требуется PostgreSQL с базой `vershina` и ролью `vershina`, владеющей базой.
+При первичной настройке создаётся файл `.env` на основе `.env.example`. Существующий `.env` сохраняется.
 
 ```bash
-sudo -u postgres createuser --pwprompt vershina
-sudo -u postgres createdb -O vershina vershina
-python3.14 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env
+cp -n .env.example .env
+chmod 600 .env
 ```
 
-В `.env` задаются `DJANGO_SECRET_KEY` (не менее 32 символов), `POSTGRES_PASSWORD` и адрес ВМ в `DJANGO_ALLOWED_HOSTS`. Случайный ключ формируется командой `python -c 'import secrets; print(secrets.token_urlsafe(48))'`.
+В `.env` задаются `DJANGO_SECRET_KEY` (не менее 32 символов), `POSTGRES_PASSWORD`, отдельный `POSTGRES_ADMIN_PASSWORD`, адрес стенда в `APP_BIND_IP` и допустимые адреса в `DJANGO_ALLOWED_HOSTS`. Случайные значения формируются отдельно командой `python3 -c 'import secrets; print(secrets.token_urlsafe(48))'`. Для паролей используются строки без пробелов, кавычек и символа `$`. Для локального запуска `APP_BIND_IP=127.0.0.1`; для сетевого доступа задаётся адрес соответствующего стенда. `POSTGRES_HOST` и `POSTGRES_PORT` в Compose переопределяются на `db` и `5432`.
 
 ```bash
-python manage.py migrate
-python manage.py createsuperuser
-python manage.py collectstatic --noinput
-gunicorn config.wsgi:application --bind 0.0.0.0:8000
+sudo docker compose config --quiet
+sudo docker compose build
+sudo docker compose up -d
+sudo docker compose ps
 ```
 
-Приложение доступно на порту 8000. Учётные записи сотрудников создаются через `/admin/`; для сотрудников не устанавливается признак доступа к административному разделу.
+При первом запуске после готовности приложения создаётся администратор:
+
+```bash
+sudo docker compose exec app python manage.py createsuperuser
+```
+
+Приложение доступно на порту 8080, проверка состояния выполняется по пути `/health/`. Учётные записи сотрудников создаются через `/admin/`; для сотрудников не устанавливается признак доступа к административному разделу.
+
+Остановка и повторный запуск с сохранением данных:
+
+```bash
+sudo docker compose down
+sudo docker compose up -d
+```
+
+Данные PostgreSQL и журнал приложения хранятся в именованных томах `pgdata` и `applogs`. Порт СУБД не публикуется. При запуске с пустым томом создаётся отдельная прикладная роль PostgreSQL. Изменение паролей в `.env` после инициализации не изменяет существующие роли СУБД автоматически. Флаг `down -v` удаляет тома и не используется для штатной остановки.
 
 Лицензия MIT.
