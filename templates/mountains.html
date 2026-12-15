@@ -48,8 +48,8 @@
                     <td>{{ item.country }}</td>
                     <td>{{ item.region }}</td>
                     <td><span class="number">{{ item.people }}</span></td>
-                    <td class="row-actions"><a href="{% url 'groups' %}?mountain={{ item.pk }}">Восхождения</a>{% if not
-                        item.groups_count %}<a href="{% url 'mountain_edit' item.pk %}">Изменить</a>{% else %}<span
+                    <td class="row-actions"><a href="{% url 'groups' %}?mountain={{ item.pk }}">Восхождения</a>{% if not item.groups_count %}
+                        <a href="{% url 'mountain_edit' item.pk %}">Изменить</a>{% else %}<span
                             class="muted">Зафиксирована</span>{% endif %}</td>
                 </tr>{% empty %}<tr>
                     <td colspan="6" class="empty">Вершины не найдены</td>

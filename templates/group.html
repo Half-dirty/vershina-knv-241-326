@@ -3,8 +3,7 @@
 <div class="page-heading">
     <div>
         <h1>{{ group.name }}</h1>
-        <p>{{ group.mountain.name }} · {{ group.mountain.height }} м · {{ group.mountain.country }}, {{
-            group.mountain.region }}</p>
+        <p>{{ group.mountain.name }} · {{ group.mountain.height }} м · {{ group.mountain.country }}, {{ group.mountain.region }}</p>
     </div>{% if group.ended_at %}<span class="badge closed">Завершено</span>{% else %}<span
         class="badge open">Открыта</span>{% endif %}
 </div>
@@ -41,17 +40,14 @@
 {% if not group.ended_at %}<div class="detail-grid">
     <section class="panel">
         <h2>Добавление участника</h2>
-        <form method="post">{% csrf_token %}<input type="hidden" name="action" value="member">{{ member_form.as_p
-            }}<button class="button" type="submit">Добавить</button></form>
+        <form method="post">{% csrf_token %}<input type="hidden" name="action" value="member">{{ member_form.as_p }}<button class="button" type="submit">Добавить</button></form>
         <details {% if new_form.errors %}open{% endif %}>
             <summary>Создать нового альпиниста</summary>
-            <form method="post">{% csrf_token %}<input type="hidden" name="action" value="new_member">{{ new_form.as_p
-                }}<button class="button secondary" type="submit">Создать и добавить</button></form>
+            <form method="post">{% csrf_token %}<input type="hidden" name="action" value="new_member">{{ new_form.as_p }}<button class="button secondary" type="submit">Создать и добавить</button></form>
         </details>
     </section>
     <section class="panel">
         <h2>Завершение восхождения</h2>
-        <form method="post">{% csrf_token %}<input type="hidden" name="action" value="finish">{{ finish_form.as_p
-            }}<button class="button" type="submit">Завершить восхождение</button></form>
+        <form method="post">{% csrf_token %}<input type="hidden" name="action" value="finish">{{ finish_form.as_p }}<button class="button" type="submit">Завершить восхождение</button></form>
     </section>
 </div>{% endif %}{% endblock %}
