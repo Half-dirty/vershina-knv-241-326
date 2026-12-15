@@ -54,3 +54,5 @@ sudo docker compose up -d
 Сборка Docker-образов выполняется в TeamCity по Dockerfile
 
 Образы сборок веток dev и prod публикуются в Docker Hub: nkuznetsov241326/vershina
+
+Образы рабочих веток собираются без публикации в Docker Hub
