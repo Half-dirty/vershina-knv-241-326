@@ -6,9 +6,29 @@
     </div><a class="button" href="{% url 'mountain_new' %}">+ Добавить вершину</a>
 </div>
 <section class="panel">
-    <form class="filters" method="get"><label>Поиск<input type="search" name="q" value="{{ q }}"
-                placeholder="Название, страна или район"></label><button class="button" type="submit">Найти</button><a
-            class="button secondary" href="{% url 'mountains' %}">Сбросить</a></form>
+    <form class="filters" method="get">
+        <label>Поиск
+            <input type="search" name="q" value="{{ q }}"
+                   placeholder="Название, страна или район">
+        </label>
+
+        <label>Сортировка
+            <select name="sort">
+                <option value="name" {% if sort == 'name' %}selected{% endif %}>
+                    По названию
+                </option>
+                <option value="height_asc" {% if sort == 'height_asc' %}selected{% endif %}>
+                    По возрастанию высоты
+                </option>
+                <option value="height_desc" {% if sort == 'height_desc' %}selected{% endif %}>
+                    По убыванию высоты
+                </option>
+            </select>
+        </label>
+
+        <button class="button" type="submit">Найти</button>
+        <a class="button secondary" href="{% url 'mountains' %}">Сбросить</a>
+    </form>
     <div class="table-wrap">
         <table>
             <thead>

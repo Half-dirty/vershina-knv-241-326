@@ -65,11 +65,28 @@ def home(request):
 @login_required
 def mountains(request):
     search = request.GET.get('q', '').strip()[:120]
+    sort = request.GET.get('sort', 'name')
+    orders = {
+        'name': ('name', 'pk'),
+        'height_asc': ('height', 'name', 'pk'),
+        'height_desc': ('-height', 'name', 'pk'),
+    }
+    if sort not in orders:
+        sort = 'name'
     items = queries.mountain_totals()
     if search:
-        items = items.filter(Q(name__icontains=search) | Q(country__icontains=search) | Q(region__icontains=search))
-    return render(request, 'mountains.html', {'page': paginated(request, items), 'q': search, 'params': query_params(request)})
-
+        items = items.filter(
+            Q(name__icontains=search)
+            | Q(country__icontains=search)
+            | Q(region__icontains=search)
+        )
+    items = items.order_by(*orders[sort])
+    return render(request, 'mountains.html', {
+        'page': paginated(request, items),
+        'q': search,
+        'sort': sort,
+        'params': query_params(request),
+    })
 
 @login_required
 def edit_mountain(request, pk=None):
