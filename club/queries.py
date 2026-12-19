@@ -21,7 +21,7 @@ def climbers_in_period(first, last):
 
 
 def mountain_totals():
-    return Mountain.objects.annotate(people=Count('ascents__members', filter=Q(ascents__ended_at__isnull=False), distinct=True), groups_count=Count('ascents', distinct=True))
+    return Mountain.objects.annotate(people=Count('ascents__members', filter=Q(ascents__ended_at__isnull=False), distinct=False), groups_count=Count('ascents', distinct=True))
 
 
 def pair_rows(climbers, mountains, page_number, per_page=30):
