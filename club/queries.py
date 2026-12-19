@@ -34,7 +34,7 @@ def pair_rows(climbers, mountains, page_number, per_page=30):
     person_ids = {person[0] for person, peak in pairs}
     mountain_ids = {peak[0] for person, peak in pairs}
     counts = {(r['climber_id'], r['group__mountain_id']): r['total'] for r in Membership.objects.filter(
-        group__ended_at__isnull=False, climber_id__in=person_ids, group__mountain_id__in=mountain_ids
+        climber_id__in=person_ids, group__mountain_id__in=mountain_ids
     ).values('climber_id', 'group__mountain_id').annotate(total=Count('pk'))}
     page.object_list = [(person, peak, counts.get((person[0], peak[0]), 0)) for person, peak in pairs]
     return page
