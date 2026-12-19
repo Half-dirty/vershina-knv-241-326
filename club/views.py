@@ -117,7 +117,18 @@ def edit_climber(request, pk=None):
 
 @login_required
 def groups(request):
-    items = AscentGroup.objects.select_related('mountain').prefetch_related('members')
+    items = AscentGroup.objects.all()
+    has_period = bool(request.GET.get('first') or request.GET.get('last'))
+    period_form = forms.PeriodForm(request.GET if has_period else None)
+    if period_form.is_bound:
+        if period_form.is_valid():
+            items = queries.overlapping_groups(
+                period_form.cleaned_data['first'], period_form.cleaned_data['last']
+            )
+        else:
+            reject_form(request, period_form)
+            items = items.none()
+
     filter_form = forms.MountainFilter(request.GET)
     if filter_form.is_valid():
         if filter_form.cleaned_data['mountain']:
@@ -125,7 +136,14 @@ def groups(request):
     else:
         reject_form(request, filter_form)
         items = items.none()
-    return render(request, 'groups.html', {'page': paginated(request, items), 'filter_form': filter_form, 'params': query_params(request)})
+
+    items = items.select_related('mountain').prefetch_related('members')
+    return render(request, 'groups.html', {
+        'page': paginated(request, items),
+        'filter_form': filter_form,
+        'period_form': period_form,
+        'params': query_params(request),
+    })
 
 
 @login_required
