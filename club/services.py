@@ -66,6 +66,15 @@ def open_group(pk):
 
 
 @checked
+def save_group_note(pk, note):
+    group = AscentGroup.objects.select_for_update().get(pk=pk)
+    group.note = note or None
+    group.full_clean()
+    group.save(update_fields=['note'])
+    return group
+
+
+@checked
 def add_member(pk, climber=None, data=None):
     group = open_group(pk)
     if data is not None:

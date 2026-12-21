@@ -16,6 +16,12 @@
             <dt>Завершение</dt>
             <dd>{{ group.ended_at|date:'d.m.Y H:i'|default:'Не указано' }}</dd>
         </dl>
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="note">
+            {{ note_form.as_p }}
+            <button class="button secondary" type="submit">Сохранить примечание</button>
+        </form>
     </section>
     <section class="panel">
         <h2>Состав группы <span class="number">{{ group.members.count }}</span></h2>

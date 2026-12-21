@@ -160,6 +160,7 @@ def new_group(request):
 def group_detail(request, pk):
     group = get_object_or_404(AscentGroup.objects.select_related('mountain'), pk=pk)
     member_form, new_form, finish_form = forms.MemberForm(), forms.ClimberForm(), forms.FinishForm()
+    note_form = forms.GroupNoteForm(instance=group)
     if request.method == 'POST':
         action = request.POST.get('action')
         if action == 'member':
@@ -171,14 +172,17 @@ def group_detail(request, pk):
         elif action == 'finish':
             finish_form = forms.FinishForm(request.POST)
             result = apply(request, finish_form, lambda: services.finish_group(pk, finish_form.cleaned_data['ended_at'], user=request.user), 'Восхождение завершено.', f'group:{pk}')
+        elif action == 'note':
+            note_form = forms.GroupNoteForm(request.POST, instance=group)
+            result = apply(request, note_form, lambda: services.save_group_note(pk, note_form.cleaned_data['note'], user=request.user), 'Примечание сохранено.', f'group:{pk}')
         else:
             rejected.send(sender=group_detail, user=request.user, code='INVALID_ACTION', message='Неизвестная операция.', object_ref=f'group:{pk}')
             result = None
         if result:
             return redirect('group', pk=pk)
-        if group.ended_at is not None:
+        if group.ended_at is not None and action in ('member', 'new_member', 'finish'):
             messages.error(request, 'Состав завершённой группы не изменяется.')
-    return render(request, 'group.html', {'group': group, 'member_form': member_form, 'new_form': new_form, 'finish_form': finish_form})
+    return render(request, 'group.html', {'group': group, 'member_form': member_form, 'new_form': new_form, 'finish_form': finish_form, 'note_form': note_form})
 
 
 @login_required

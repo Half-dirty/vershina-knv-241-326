@@ -1,5 +1,5 @@
 from django.conf import settings
-from django.core.validators import MaxValueValidator, MinValueValidator
+from django.core.validators import MaxLengthValidator, MaxValueValidator, MinValueValidator
 from django.db import models
 
 
@@ -33,6 +33,7 @@ class AscentGroup(models.Model):
     mountain = models.ForeignKey(Mountain, on_delete=models.PROTECT, related_name='ascents', verbose_name='Вершина')
     started_at = models.DateTimeField('Начало восхождения')
     ended_at = models.DateTimeField('Завершение', null=True, blank=True)
+    note = models.TextField('Примечание', blank=True, null=True, validators=[MaxLengthValidator(1000)])
     members = models.ManyToManyField(Climber, through='Membership', related_name='ascents')
 
     class Meta:

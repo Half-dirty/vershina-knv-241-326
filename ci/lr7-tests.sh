@@ -68,7 +68,7 @@ test_container=$(docker create --name "$prefix-pytest" --network "$network_id" \
         /tmp/lr7-venv/bin/python manage.py collectstatic --noinput --verbosity=0
         exec /tmp/lr7-venv/bin/python -m pytest -q -p no:cacheprovider \
             --junitxml=/tmp/lr7-tests.xml \
-            club/tests/test_lr7_unit.py club/tests/test_lr7_integration.py
+            club/tests
     ')
 
 docker start -a "$test_container" || true
