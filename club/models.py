@@ -1,5 +1,5 @@
 from django.conf import settings
-from django.core.validators import MaxLengthValidator, MaxValueValidator, MinValueValidator
+from django.core.validators import MaxLengthValidator, MaxValueValidator, MinValueValidator, RegexValidator
 from django.db import models
 
 
@@ -20,6 +20,10 @@ class Mountain(models.Model):
 class Climber(models.Model):
     full_name = models.CharField('ФИО', max_length=180)
     address = models.CharField('Адрес', max_length=250)
+    phone = models.CharField(
+        'Телефон', max_length=30, blank=True, null=True,
+        validators=[RegexValidator(r'\A\+?[0-9][0-9 ()-]*[0-9]\Z', 'Некорректный номер телефона.')],
+    )
 
     class Meta:
         ordering = ['full_name', 'pk']
