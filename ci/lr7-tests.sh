@@ -66,6 +66,9 @@ test_container=$(docker create --name "$prefix-pytest" --network "$network_id" \
         python -m venv --system-site-packages /tmp/lr7-venv
         /tmp/lr7-venv/bin/python -m pip install --no-cache-dir -r requirements-test.txt
         /tmp/lr7-venv/bin/python manage.py collectstatic --noinput --verbosity=0
+        if [ -f schema/current.sql ]; then
+            /tmp/lr7-venv/bin/python manage.py migrate --noinput
+        fi
         exec /tmp/lr7-venv/bin/python -m pytest -q -p no:cacheprovider \
             --junitxml=/tmp/lr7-tests.xml \
             club/tests
@@ -79,4 +82,12 @@ if [ "$test_state" != "exited" ]; then
 fi
 test_result=$(docker inspect --format '{{.State.ExitCode}}' "$test_container")
 docker cp "$test_container:/tmp/lr7-tests.xml" "$report"
+if [ "$test_result" = 0 ] && [ -f schema/current.sql ]; then
+    schema_file="reports/lr8-test-schema.sql"
+    docker exec "$db_container" pg_dump -U lr7 -d lr7 -sOx -n public > "$schema_file"
+    test -s "$schema_file"
+    schema_sha=$(sed '/^--/d; /^\\restrict /d; /^\\unrestrict /d; /^$/d' "$schema_file" | sha256sum | cut -d ' ' -f 1)
+    printf 'TEST database schema SHA-256: %s\n' "$schema_sha"
+    printf "##teamcity[setParameter name='env.LR8_TEST_SCHEMA_SHA' value='%s']\n" "$schema_sha"
+fi
 exit "$test_result"
