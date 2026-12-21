@@ -39,3 +39,20 @@ def test_note_above_limit_is_rejected(employee_client, closed_group):
     assert response.status_code == 200 and 'note' in response.context['note_form'].errors
     closed_group.refresh_from_db()
     assert closed_group.note is None
+
+
+@pytest.mark.parametrize('phone,expected', [('', None), ('+7 (900) 000-00-00', '+7 (900) 000-00-00')])
+def test_phone_is_optional_and_saved(employee_client, phone, expected):
+    response = employee_client.post(
+        reverse('climber_new'), {'full_name': 'Учебный участник', 'address': 'Учебный адрес', 'phone': phone},
+    )
+    assert response.status_code == 302
+    assert Climber.objects.get(full_name='Учебный участник').phone == expected
+
+
+def test_invalid_phone_is_rejected(employee_client):
+    response = employee_client.post(
+        reverse('climber_new'), {'full_name': 'Учебный участник', 'address': 'Учебный адрес', 'phone': 'abc'},
+    )
+    assert 'phone' in response.context['form'].errors
+    assert not Climber.objects.exists()
