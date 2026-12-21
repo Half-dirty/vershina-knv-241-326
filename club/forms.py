@@ -30,6 +30,13 @@ class MemberForm(forms.Form):
     climber = forms.ModelChoiceField(label='Альпинист', queryset=Climber.objects.all())
 
 
+class GroupNoteForm(forms.ModelForm):
+    class Meta:
+        model = AscentGroup
+        fields = ['note']
+        widgets = {'note': forms.Textarea(attrs={'rows': 3, 'maxlength': 1000})}
+
+
 class FinishForm(forms.Form):
     ended_at = forms.DateTimeField(label='Время окончания', widget=DATETIME)
 
