@@ -16,7 +16,8 @@ class MountainForm(forms.ModelForm):
 class ClimberForm(forms.ModelForm):
     class Meta:
         model = Climber
-        fields = ['full_name', 'address']
+        fields = ['full_name', 'address', 'phone']
+        widgets = {'phone': forms.TextInput(attrs={'type': 'tel'})}
 
 
 class GroupForm(forms.ModelForm):
@@ -28,6 +29,13 @@ class GroupForm(forms.ModelForm):
 
 class MemberForm(forms.Form):
     climber = forms.ModelChoiceField(label='Альпинист', queryset=Climber.objects.all())
+
+
+class GroupNoteForm(forms.ModelForm):
+    class Meta:
+        model = AscentGroup
+        fields = ['note']
+        widgets = {'note': forms.Textarea(attrs={'rows': 3, 'maxlength': 1000})}
 
 
 class FinishForm(forms.Form):

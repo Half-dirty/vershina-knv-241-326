@@ -65,11 +65,28 @@ def home(request):
 @login_required
 def mountains(request):
     search = request.GET.get('q', '').strip()[:120]
+    sort = request.GET.get('sort', 'name')
+    orders = {
+        'name': ('name', 'pk'),
+        'height_asc': ('height', 'name', 'pk'),
+        'height_desc': ('-height', 'name', 'pk'),
+    }
+    if sort not in orders:
+        sort = 'name'
     items = queries.mountain_totals()
     if search:
-        items = items.filter(Q(name__icontains=search) | Q(country__icontains=search) | Q(region__icontains=search))
-    return render(request, 'mountains.html', {'page': paginated(request, items), 'q': search, 'params': query_params(request)})
-
+        items = items.filter(
+            Q(name__icontains=search)
+            | Q(country__icontains=search)
+            | Q(region__icontains=search)
+        )
+    items = items.order_by(*orders[sort])
+    return render(request, 'mountains.html', {
+        'page': paginated(request, items),
+        'q': search,
+        'sort': sort,
+        'params': query_params(request),
+    })
 
 @login_required
 def edit_mountain(request, pk=None):
@@ -100,7 +117,18 @@ def edit_climber(request, pk=None):
 
 @login_required
 def groups(request):
-    items = AscentGroup.objects.select_related('mountain').prefetch_related('members')
+    items = AscentGroup.objects.all()
+    has_period = bool(request.GET.get('first') or request.GET.get('last'))
+    period_form = forms.PeriodForm(request.GET if has_period else None)
+    if period_form.is_bound:
+        if period_form.is_valid():
+            items = queries.overlapping_groups(
+                period_form.cleaned_data['first'], period_form.cleaned_data['last']
+            )
+        else:
+            reject_form(request, period_form)
+            items = items.none()
+
     filter_form = forms.MountainFilter(request.GET)
     if filter_form.is_valid():
         if filter_form.cleaned_data['mountain']:
@@ -108,7 +136,14 @@ def groups(request):
     else:
         reject_form(request, filter_form)
         items = items.none()
-    return render(request, 'groups.html', {'page': paginated(request, items), 'filter_form': filter_form, 'params': query_params(request)})
+
+    items = items.select_related('mountain').prefetch_related('members')
+    return render(request, 'groups.html', {
+        'page': paginated(request, items),
+        'filter_form': filter_form,
+        'period_form': period_form,
+        'params': query_params(request),
+    })
 
 
 @login_required
@@ -125,6 +160,7 @@ def new_group(request):
 def group_detail(request, pk):
     group = get_object_or_404(AscentGroup.objects.select_related('mountain'), pk=pk)
     member_form, new_form, finish_form = forms.MemberForm(), forms.ClimberForm(), forms.FinishForm()
+    note_form = forms.GroupNoteForm(instance=group)
     if request.method == 'POST':
         action = request.POST.get('action')
         if action == 'member':
@@ -136,14 +172,17 @@ def group_detail(request, pk):
         elif action == 'finish':
             finish_form = forms.FinishForm(request.POST)
             result = apply(request, finish_form, lambda: services.finish_group(pk, finish_form.cleaned_data['ended_at'], user=request.user), 'Восхождение завершено.', f'group:{pk}')
+        elif action == 'note':
+            note_form = forms.GroupNoteForm(request.POST, instance=group)
+            result = apply(request, note_form, lambda: services.save_group_note(pk, note_form.cleaned_data['note'], user=request.user), 'Примечание сохранено.', f'group:{pk}')
         else:
             rejected.send(sender=group_detail, user=request.user, code='INVALID_ACTION', message='Неизвестная операция.', object_ref=f'group:{pk}')
             result = None
         if result:
             return redirect('group', pk=pk)
-        if group.ended_at is not None:
+        if group.ended_at is not None and action in ('member', 'new_member', 'finish'):
             messages.error(request, 'Состав завершённой группы не изменяется.')
-    return render(request, 'group.html', {'group': group, 'member_form': member_form, 'new_form': new_form, 'finish_form': finish_form})
+    return render(request, 'group.html', {'group': group, 'member_form': member_form, 'new_form': new_form, 'finish_form': finish_form, 'note_form': note_form})
 
 
 @login_required

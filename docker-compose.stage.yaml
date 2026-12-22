@@ -1,0 +1,6 @@
+services:
+  app:
+    build: !reset null
+    image: nkuznetsov241326/vershina:${APP_TAG:?required}
+    environment:
+      APP_VERSION: ${APP_TAG:?required}

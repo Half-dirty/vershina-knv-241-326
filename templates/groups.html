@@ -1,2 +1,41 @@
 {% extends 'base.html' %}{% block title %}Восхождения{% endblock %}{% block content %}
-<div class="page-heading"><div><h1>Восхождения</h1><p>Журнал групп и история выходов</p></div><a class="button" href="{% url 'group_new' %}">+ Новая группа</a></div><section class="panel"><form class="filters" method="get">{{ filter_form.as_p }}<button class="button" type="submit">Показать</button><a class="button secondary" href="{% url 'groups' %}">Сбросить</a></form><div class="table-wrap"><table><thead><tr><th>Группа</th><th>Вершина</th><th>Начало</th><th>Завершение</th><th>Состояние</th><th>Состав</th></tr></thead><tbody>{% for item in page %}<tr><td class="primary-cell"><a href="{% url 'group' item.pk %}">{{ item.name }}</a></td><td>{{ item.mountain.name }}</td><td>{{ item.started_at|date:'d.m.Y H:i' }}</td><td>{{ item.ended_at|date:'d.m.Y H:i'|default:'—' }}</td><td>{% if item.ended_at %}<span class="badge closed">Завершено</span>{% else %}<span class="badge open">Открыта</span>{% endif %}</td><td>{% for member in item.members.all %}<div>{{ member.full_name }}</div>{% empty %}<span class="muted">Нет участников</span>{% endfor %}</td></tr>{% empty %}<tr><td colspan="6" class="empty">Восхождения не найдены</td></tr>{% endfor %}</tbody></table></div>{% include 'pagination.html' %}</section>{% endblock %}
+<div class="page-heading">
+    <div>
+        <h1>Восхождения</h1>
+        <p>Журнал групп и история выходов</p>
+    </div><a class="button" href="{% url 'group_new' %}">+ Новая группа</a>
+</div>
+<section class="panel">
+    <form class="filters" method="get">
+        {{ filter_form.as_p }}
+        {{ period_form.as_p }}
+        <button class="button" type="submit">Показать</button>
+        <a class="button secondary" href="{% url 'groups' %}">Сбросить</a>
+    </form>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Группа</th>
+                    <th>Вершина</th>
+                    <th>Начало</th>
+                    <th>Завершение</th>
+                    <th>Состояние</th>
+                    <th>Состав</th>
+                </tr>
+            </thead>
+            <tbody>{% for item in page %}<tr>
+                    <td class="primary-cell"><a href="{% url 'group' item.pk %}">{{ item.name }}</a></td>
+                    <td>{{ item.mountain.name }}</td>
+                    <td>{{ item.started_at|date:'d.m.Y H:i' }}</td>
+                    <td>{{ item.ended_at|date:'d.m.Y H:i'|default:'—' }}</td>
+                    <td>{% if item.ended_at %}<span class="badge closed">Завершено</span>{% else %}<span
+                            class="badge open">Открыта</span>{% endif %}</td>
+                    <td>{% for member in item.members.all %}<div>{{ member.full_name }}</div>{% empty %}<span
+                            class="muted">Нет участников</span>{% endfor %}</td>
+                </tr>{% empty %}<tr>
+                    <td colspan="6" class="empty">Восхождения не найдены</td>
+                </tr>{% endfor %}</tbody>
+        </table>
+    </div>{% include 'pagination.html' %}
+</section>{% endblock %}
