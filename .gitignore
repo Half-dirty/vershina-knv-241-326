@@ -7,3 +7,6 @@ __pycache__/
 logs/
 staticfiles/
 .coverage
+.lr8-release.lock
+.lr8-stage.sha
+.lr8-stage.sha.tmp

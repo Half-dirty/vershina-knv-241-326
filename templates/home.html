@@ -1,7 +1,31 @@
 {% extends 'base.html' %}{% block title %}Главная{% endblock %}
 {% block content %}
-<div class="hero"><div><span class="eyebrow">АЛЬПИНИСТСКИЙ КЛУБ</span><h1>Учёт восхождений</h1><p>Справочники, состав групп и история выходов.</p></div><svg class="hero-mountain" viewBox="0 0 370 180" aria-hidden="true"><path d="M0 180 128 23l52 61 48-59 142 155Z" fill="#d5e5dd"/><path d="m58 180 93-116 43 45 45-52 108 123Z" fill="#abc9bc"/><path d="M0 180 91 88l54 45 67-52 99 99Z" fill="#598d79"/><path d="m128 23-25 31 25-8 22 4Z M228 25l-26 32 26-9 25 7Z" fill="#f7faf8"/></svg></div>
-<div class="metrics"><a class="metric" href="{% url 'mountains' %}"><span>Вершины</span><strong>{{ mountains }}</strong><small>Справочник →</small></a><a class="metric" href="{% url 'climbers' %}"><span>Альпинисты</span><strong>{{ climbers }}</strong><small>Участники →</small></a><a class="metric" href="{% url 'groups' %}"><span>Восхождения</span><strong>{{ groups }}</strong><small>История →</small></a><a class="metric" href="{% url 'groups' %}"><span>Открытые группы</span><strong>{{ active }}</strong><small>Текущие выходы →</small></a></div>
-<section class="panel shortcuts"><h2>Быстрые действия</h2><div class="actions"><a class="button" href="{% url 'group_new' %}">+ Новое восхождение</a><a class="button secondary" href="{% url 'mountain_new' %}">+ Новая вершина</a><a class="button secondary" href="{% url 'climber_new' %}">+ Новый альпинист</a></div></section>
-<section class="panel shortcuts"><h2>Статистика и контроль</h2><div class="actions"><a class="button secondary" href="{% url 'reports' %}">Участники за период</a><a class="button secondary" href="{% url 'reports' %}?tab=counts">Восхождения по альпинистам</a><a class="button secondary" href="{% url 'reports' %}?tab=visitors">Посетители вершин</a><a class="button secondary" href="{% url 'journal' %}">Журнал событий</a></div></section>
+<div class="hero">
+    <div><span class="eyebrow">АЛЬПИНИСТСКИЙ КЛУБ</span>
+        <h1>Учёт восхождений</h1>
+        <p>Справочники, состав групп и история выходов.</p>
+    </div><svg class="hero-mountain" viewBox="0 0 370 180" aria-hidden="true">
+        <path d="M0 180 128 23l52 61 48-59 142 155Z" fill="#d5e5dd" />
+        <path d="m58 180 93-116 43 45 45-52 108 123Z" fill="#abc9bc" />
+        <path d="M0 180 91 88l54 45 67-52 99 99Z" fill="#598d79" />
+        <path d="m128 23-25 31 25-8 22 4Z M228 25l-26 32 26-9 25 7Z" fill="#f7faf8" />
+    </svg>
+</div>
+<div class="metrics"><a class="metric" href="{% url 'mountains' %}"><span>Вершины</span><strong>{{ mountains }}</strong><small>Справочник →</small></a><a class="metric"
+        href="{% url 'climbers' %}"><span>Альпинисты</span><strong>{{ climbers }}</strong><small>Участники
+            →</small></a><a class="metric" href="{% url 'groups' %}"><span>Восхождения</span><strong>{{ groups }}</strong><small>История →</small></a><a class="metric" href="{% url 'groups' %}"><span>Открытые
+            группы</span><strong>{{ active }}</strong><small>Текущие выходы →</small></a></div>
+<section class="panel shortcuts">
+    <h2>Быстрые действия</h2>
+    <div class="actions"><a class="button" href="{% url 'group_new' %}">+ Новое восхождение</a><a
+            class="button secondary" href="{% url 'mountain_new' %}">+ Новая вершина</a><a class="button secondary"
+            href="{% url 'climber_new' %}">+ Новый альпинист</a></div>
+</section>
+<section class="panel shortcuts">
+    <h2>Статистика и контроль</h2>
+    <div class="actions"><a class="button secondary" href="{% url 'reports' %}">Участники за период</a><a
+            class="button secondary" href="{% url 'reports' %}?tab=counts">Восхождения по альпинистам</a><a
+            class="button secondary" href="{% url 'reports' %}?tab=visitors">Посетители вершин</a><a
+            class="button secondary" href="{% url 'journal' %}">Журнал событий</a></div>
+</section>
 {% endblock %}

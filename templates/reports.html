@@ -1,6 +1,69 @@
 {% extends 'base.html' %}{% block title %}Статистика{% endblock %}{% block content %}
-<div class="page-heading"><div><h1>Статистика</h1><p>Отчёты по участникам и вершинам</p></div></div><div class="tabs"><a href="?tab=period" {% if tab == 'period' %}class="selected"{% endif %}>Участники за период</a><a href="?tab=counts" {% if tab == 'counts' %}class="selected"{% endif %}>Восхождения по альпинистам</a><a href="?tab=visitors" {% if tab == 'visitors' %}class="selected"{% endif %}>Посетители вершин</a></div>
-<section class="panel">{% if form %}<form class="filters" method="get"><input type="hidden" name="tab" value="{{ tab }}">{{ form.as_p }}<button class="button" type="submit">Показать</button><a class="button secondary" href="?tab={{ tab }}">Сбросить</a></form>{% endif %}
-{% if tab == 'period' %}{% if page %}<div class="table-wrap"><table><thead><tr><th>№</th><th>ФИО</th><th>Адрес</th></tr></thead><tbody>{% for item in page %}<tr><td>{{ item.pk }}</td><td class="primary-cell">{{ item.full_name }}</td><td>{{ item.address }}</td></tr>{% empty %}<tr><td colspan="3" class="empty">За выбранный период участников нет</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="empty">Укажите начальную и конечную даты.</p>{% endif %}
-{% elif tab == 'counts' %}<div class="table-wrap"><table><thead><tr><th>Альпинист</th><th>Вершина</th><th>Завершённые восхождения</th></tr></thead><tbody>{% for person, peak, count in page %}<tr><td class="primary-cell">{{ person.1 }} <small>№ {{ person.0 }}</small></td><td>{{ peak.1 }} <small>№ {{ peak.0 }}</small></td><td><span class="number">{{ count }}</span></td></tr>{% empty %}<tr><td colspan="3" class="empty">Нет данных для отчёта</td></tr>{% endfor %}</tbody></table></div>
-{% else %}<div class="table-wrap"><table><thead><tr><th>Вершина</th><th>Страна</th><th>Район</th><th>Уникальные посетители</th></tr></thead><tbody>{% for item in page %}<tr><td class="primary-cell">{{ item.name }}</td><td>{{ item.country }}</td><td>{{ item.region }}</td><td><span class="number">{{ item.people }}</span></td></tr>{% empty %}<tr><td colspan="4" class="empty">Нет данных для отчёта</td></tr>{% endfor %}</tbody></table></div>{% endif %}{% if page %}{% include 'pagination.html' %}{% endif %}</section>{% endblock %}
+<div class="page-heading">
+    <div>
+        <h1>Статистика</h1>
+        <p>Отчёты по участникам и вершинам</p>
+    </div>
+</div>
+<div class="tabs"><a href="?tab=period" {% if tab=='period' %}class="selected" {% endif %}>Участники за период</a><a
+        href="?tab=counts" {% if tab=='counts' %}class="selected" {% endif %}>Восхождения по альпинистам</a><a
+        href="?tab=visitors" {% if tab=='visitors' %}class="selected" {% endif %}>Посетители вершин</a></div>
+<section class="panel">{% if form %}<form class="filters" method="get"><input type="hidden" name="tab"
+            value="{{ tab }}">{{ form.as_p }}<button class="button" type="submit">Показать</button><a
+            class="button secondary" href="?tab={{ tab }}">Сбросить</a></form>{% endif %}
+    {% if tab == 'period' %}{% if page %}<div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>№</th>
+                    <th>ФИО</th>
+                    <th>Адрес</th>
+                </tr>
+            </thead>
+            <tbody>{% for item in page %}<tr>
+                    <td>{{ item.pk }}</td>
+                    <td class="primary-cell">{{ item.full_name }}</td>
+                    <td>{{ item.address }}</td>
+                </tr>{% empty %}<tr>
+                    <td colspan="3" class="empty">За выбранный период участников нет</td>
+                </tr>{% endfor %}</tbody>
+        </table>
+    </div>{% else %}<p class="empty">Укажите начальную и конечную даты.</p>{% endif %}
+    {% elif tab == 'counts' %}<div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Альпинист</th>
+                    <th>Вершина</th>
+                    <th>Завершённые восхождения</th>
+                </tr>
+            </thead>
+            <tbody>{% for person, peak, count in page %}<tr>
+                    <td class="primary-cell">{{ person.1 }} <small>№ {{ person.0 }}</small></td>
+                    <td>{{ peak.1 }} <small>№ {{ peak.0 }}</small></td>
+                    <td><span class="number">{{ count }}</span></td>
+                </tr>{% empty %}<tr>
+                    <td colspan="3" class="empty">Нет данных для отчёта</td>
+                </tr>{% endfor %}</tbody>
+        </table>
+    </div>
+    {% else %}<div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Вершина</th>
+                    <th>Страна</th>
+                    <th>Район</th>
+                    <th>Уникальные посетители</th>
+                </tr>
+            </thead>
+            <tbody>{% for item in page %}<tr>
+                    <td class="primary-cell">{{ item.name }}</td>
+                    <td>{{ item.country }}</td>
+                    <td>{{ item.region }}</td>
+                    <td><span class="number">{{ item.people }}</span></td>
+                </tr>{% empty %}<tr>
+                    <td colspan="4" class="empty">Нет данных для отчёта</td>
+                </tr>{% endfor %}</tbody>
+        </table>
+    </div>{% endif %}{% if page %}{% include 'pagination.html' %}{% endif %}</section>{% endblock %}

@@ -1,1 +1,30 @@
-{% extends 'base.html' %}{% block title %}Журнал событий{% endblock %}{% block content %}<div class="page-heading"><div><h1>Журнал событий</h1><p>Отклонённые операции и ошибки ввода</p></div></div><section class="panel"><div class="table-wrap"><table><thead><tr><th>Дата и время</th><th>Сотрудник</th><th>Вид события</th><th>Запись</th><th>Причина</th></tr></thead><tbody>{% for item in page %}<tr><td>{{ item.created_at|date:'d.m.Y H:i' }}</td><td>{{ item.user.username|default:'—' }}</td><td><code>{{ item.code }}</code></td><td>{{ item.object_ref|default:'—' }}</td><td>{{ item.message }}</td></tr>{% empty %}<tr><td colspan="5" class="empty">Событий нет</td></tr>{% endfor %}</tbody></table></div>{% include 'pagination.html' %}</section>{% endblock %}
+{% extends 'base.html' %}{% block title %}Журнал событий{% endblock %}{% block content %}<div class="page-heading">
+    <div>
+        <h1>Журнал событий</h1>
+        <p>Отклонённые операции и ошибки ввода</p>
+    </div>
+</div>
+<section class="panel">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Дата и время</th>
+                    <th>Сотрудник</th>
+                    <th>Вид события</th>
+                    <th>Запись</th>
+                    <th>Причина</th>
+                </tr>
+            </thead>
+            <tbody>{% for item in page %}<tr>
+                    <td>{{ item.created_at|date:'d.m.Y H:i' }}</td>
+                    <td>{{ item.user.username|default:'—' }}</td>
+                    <td><code>{{ item.code }}</code></td>
+                    <td>{{ item.object_ref|default:'—' }}</td>
+                    <td>{{ item.message }}</td>
+                </tr>{% empty %}<tr>
+                    <td colspan="5" class="empty">Событий нет</td>
+                </tr>{% endfor %}</tbody>
+        </table>
+    </div>{% include 'pagination.html' %}
+</section>{% endblock %}

@@ -1,23 +1,39 @@
-{% load static %}<!doctype html>
+{% load static %}
+<!doctype html>
 <html lang="ru">
+
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Вершина{% endblock %} · АИС</title>
   <link rel="stylesheet" href="{% static 'style.css' %}">
 </head>
+
 <body>
-<header class="header"><div class="header-inner">
-  <a class="brand" href="{% url 'home' %}"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M3 29 15 8l7 12 4-7 8 16H3Z" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/><path d="m11 15 4 4 4-4" fill="none" stroke="currentColor" stroke-width="2"/></svg>Вершина</a>
-  {% if request.user.is_authenticated %}<nav aria-label="Разделы">
-    <a href="{% url 'mountains' %}" {% if '/mountains/' in request.path %}class="active"{% endif %}>Вершины</a>
-    <a href="{% url 'climbers' %}" {% if '/climbers/' in request.path %}class="active"{% endif %}>Альпинисты</a>
-    <a href="{% url 'groups' %}" {% if '/groups/' in request.path %}class="active"{% endif %}>Восхождения</a>
-    <a href="{% url 'reports' %}" {% if '/reports/' in request.path %}class="active"{% endif %}>Статистика</a>
-    <a href="{% url 'journal' %}" {% if '/journal/' in request.path %}class="active"{% endif %}>Журнал событий</a>
-  </nav><div class="account">{% if request.user.is_staff %}<a href="{% url 'admin:index' %}" title="Управление учётными записями">Администрирование</a>{% endif %}<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="text-button" type="submit">Выход</button></form></div>{% endif %}
-</div></header>
-<main class="content">
-{% for message in messages %}<div class="notice {{ message.tags }}" role="status">{{ message }}</div>{% endfor %}
-{% block content %}{% endblock %}
-</main>
-</body></html>
+  <header class="header">
+    <div class="header-inner">
+      <a class="brand" href="{% url 'home' %}"><svg viewBox="0 0 36 36" aria-hidden="true">
+          <path d="M3 29 15 8l7 12 4-7 8 16H3Z" fill="none" stroke="currentColor" stroke-width="2.3"
+            stroke-linejoin="round" />
+          <path d="m11 15 4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" />
+        </svg>Вершина</a>
+      {% if request.user.is_authenticated %}<nav aria-label="Разделы">
+        <a href="{% url 'mountains' %}" {% if '/mountains/' in request.path %}class="active" {% endif %}>Вершины</a>
+        <a href="{% url 'climbers' %}" {% if '/climbers/' in request.path %}class="active" {% endif %}>Альпинисты</a>
+        <a href="{% url 'groups' %}" {% if '/groups/' in request.path %}class="active" {% endif %}>Восхождения</a>
+        <a href="{% url 'reports' %}" {% if '/reports/' in request.path %}class="active" {% endif %}>Статистика</a>
+        <a href="{% url 'journal' %}" {% if '/journal/' in request.path %}class="active" {% endif %}>Журнал событий</a>
+      </nav>
+      <div class="account">{% if request.user.is_staff %}<a href="{% url 'admin:index' %}"
+          title="Управление учётными записями">Администрирование</a>{% endif %}<form method="post"
+          action="{% url 'logout' %}">{% csrf_token %}<button class="text-button" type="submit">Выход</button></form>
+      </div>{% endif %}
+    </div>
+  </header>
+  <main class="content">
+    {% for message in messages %}<div class="notice {{ message.tags }}" role="status">{{ message }}</div>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+
+</html>
